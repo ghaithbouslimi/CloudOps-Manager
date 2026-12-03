@@ -1,0 +1,75 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Run npm run setup}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run setup}
+      POSTGRES_DB: ${POSTGRES_DB:-cloudops}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging: &logging
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+  api:
+    build: {context: ., dockerfile: apps/api/Dockerfile}
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cloudops}
+      JWT_SECRET: ${JWT_SECRET:?Run npm run setup}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8088}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      MONITORING_INTERVAL_MS: ${MONITORING_INTERVAL_MS:-15000}
+      MONITORING_ENABLED: ${MONITORING_ENABLED:-true}
+      METRIC_RETENTION_DAYS: ${METRIC_RETENTION_DAYS:-30}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+      DEMO_DEVOPS_PASSWORD: ${DEMO_DEVOPS_PASSWORD:-}
+      DEMO_VIEWER_PASSWORD: ${DEMO_VIEWER_PASSWORD:-}
+    depends_on: {db: {condition: service_healthy}}
+    networks: [data, edge]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    init: true
+    restart: unless-stopped
+    logging: *logging
+  web:
+    build: {context: ., dockerfile: apps/web/Dockerfile}
+    environment: {API_INTERNAL_URL: "http://api:3001"}
+    depends_on: {api: {condition: service_healthy}}
+    networks: [edge]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    init: true
+    restart: unless-stopped
+    logging: *logging
+  proxy:
+    image: nginx:1.28-alpine
+    ports: ["${HTTP_PORT:-8088}:80"]
+    volumes: ["./infra/proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on: {api: {condition: service_healthy}, web: {condition: service_healthy}}
+    networks: [edge]
+    healthcheck:
+      test: [CMD, wget, -q, --spider, "http://127.0.0.1/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging: *logging
+volumes:
+  postgres_data:
+networks:
+  data: {internal: true}
+  edge:

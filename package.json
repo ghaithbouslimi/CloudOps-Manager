@@ -1,0 +1,32 @@
+{
+  "name": "cloudops-manager",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node --env-file=.env node_modules/concurrently/dist/bin/concurrently.js -k -n api,web \"npm run dev -w @cloudops/api\" \"npm run dev -w @cloudops/web\"",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint apps tests",
+    "test": "npm run test -w @cloudops/api",
+    "test:e2e": "node --env-file=.env node_modules/@playwright/test/cli.js test",
+    "seed": "node --env-file=.env node_modules/ts-node/dist/bin.js --project apps/api/tsconfig.json apps/api/src/database/seeds/seed.ts",
+    "create-admin": "node --env-file=.env node_modules/ts-node/dist/bin.js --project apps/api/tsconfig.json apps/api/src/database/seeds/create-admin.ts",
+    "check-port": "node --env-file=.env scripts/check-port.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^24.19.2",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.46.0"
+  }
+}

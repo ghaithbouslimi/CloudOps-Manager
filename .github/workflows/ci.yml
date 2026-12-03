@@ -1,0 +1,39 @@
+name: verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: cloudops
+          POSTGRES_PASSWORD: ephemeral-ci-password
+          POSTGRES_DB: cloudops
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U cloudops" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://cloudops:ephemeral-ci-password@127.0.0.1:5432/cloudops
+      APP_ORIGIN: http://localhost:3000
+      MONITORING_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "24", cache: npm}
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run lint && npm run typecheck && npm test && npm run build
+      - run: npm run seed && npm run seed
+      - run: npx playwright install --with-deps chromium
+      - name: Start production applications and verify journeys
+        run: |
+          node --env-file=.env apps/api/dist/main.js > /tmp/cloudops-api.log 2>&1 &
+          npm run start -w @cloudops/web > /tmp/cloudops-web.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:e2e
+      - run: docker compose config --quiet
