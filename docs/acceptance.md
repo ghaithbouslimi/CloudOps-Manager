@@ -68,9 +68,9 @@ The production test used the earlier Chrome/TEMP configuration plus `E2E_BASE_UR
 
 ## Remaining limits
 
-- Windows Docker/host access is verified. Separate Linux/institutional VM, VPS, second LAN machine and public Internet deployment were unavailable. Follow the VM/VPS guides for remaining steps.
+- Windows Docker/host access is verified. **Linux VM deployment verified on 2026-12-04**: RHEL 10.2 VirtualBox VM, fresh `git clone`, `scripts/setup-env.sh`, single `docker compose up -d --build --wait` (all 4 services healthy), seed, sign-in from the Windows host through a NAT forward (http://localhost:8089), and a full VM reboot after which the stack returned by itself with data intact (users/servers/applications 3/3/3; metrics 78 → 84). Details in [vm-runbook.md](vm-runbook.md). VPS, second LAN machine and public Internet deployment remain unexecuted.
 - Public HTTPS, actual Secure-cookie behavior over TLS, domain/firewall configuration and remote backup storage are prepared but unexecuted; remote credentials were not supplied.
-- GitHub Actions is prepared but has not run remotely. No GitHub/public deployment URL or publication is claimed.
+- GitHub Actions runs remotely on every push: workflow `verify` passed on `main` (first commit and the merged redesign) and on branch `design/midnight-aurora`. No public deployment URL is claimed.
 - The three moderate dependency findings above remain. Throttling is in-memory for the selected single API instance and resets on restart.
 - C: ran short of space during optional Chromium download. Its partial downloads were removed. Only 812 dependency cache files created during this task were relocated to ignored `.local/dependency-cache` on D:, with original paths in `moves.json`; older caches and unrelated files were preserved. Free adequate disk capacity before future builds. Installed Chrome enabled all browser tests.
 - No paid services, cloud resources, hosting purchases or remote-server mutations occurred. Local hosting uses existing hardware without an additional subscription fee.

@@ -31,6 +31,20 @@ Seeding is repeatable and preserves existing users/passwords. To create your own
 
 If you change the HTTP port, change `HTTP_PORT` and `APP_ORIGIN` together in `.env`. For a LAN demonstration use the exact host/IP and port in `APP_ORIGIN` and open that address in every browser. HTTPS requires `COOKIE_SECURE=true` and an HTTPS `APP_ORIGIN`; see the VPS guide.
 
+## Deploy on a Linux VM
+
+Tested on Red Hat Enterprise Linux 10.2 in VirtualBox (also fine on Ubuntu). The VM needs Docker Engine with the Compose plugin, Git, OpenSSL and at least 8 GiB free disk. Node.js is not needed on the VM.
+
+```sh
+git clone https://github.com/ghaithbouslimi/CloudOps-Manager.git
+cd CloudOps-Manager
+./scripts/setup-env.sh http://localhost:8089   # the exact URL origin your browser will use
+docker compose up -d --build --wait
+docker compose exec -T api node apps/api/dist/database/seeds/seed.js
+```
+
+With a VirtualBox NAT forward from host 8089 to guest 8088, open **http://localhost:8089** on the host. Disk resizing, SSH access, SELinux, persistence checks, updates and troubleshooting are in the [VM runbook](docs/vm-runbook.md).
+
 ## Features
 
 - Admin: users/roles, team assignments, projects, and development/staging/production environments.
@@ -77,7 +91,8 @@ docker compose down
 
 - [Requirements and traceability](docs/requirements.md), [architecture](docs/architecture.md), [data model](docs/data-model.md), [API contract](docs/api-contract.md), [code map](docs/code-map.md)
 - Interactive OpenAPI at `/api/docs` and JSON at `/api/docs-json`
-- [Local VM deployment](docs/deployment-vm.md), [existing VPS deployment](docs/deployment-vps.md)
+- [VM runbook (executed on RHEL 10.2)](docs/vm-runbook.md), [Local VM deployment options](docs/deployment-vm.md), [existing VPS deployment](docs/deployment-vps.md)
+- [Git workflow, branching model and CI](docs/git-workflow.md)
 - [Backup, restore and rollback](docs/operations.md), [troubleshooting](docs/troubleshooting.md), [presentation script](docs/presentation.md)
 
 PostgreSQL was chosen for relational constraints, transactions, native UTC timestamps and partial unique indexes that protect active incidents. Node24, Next16.4.6, Nest11.2.10 and TypeORM0.3.31 are pinned/locked; compatibility references and rationale are in the architecture document. Use `npm ci` for reproducible dependency installation.
