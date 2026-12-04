@@ -1,17 +1,56 @@
-# Eight-minute presentation
+# Demo plan (about 10 minutes)
 
-Rehearse with the real Compose/VM URL. Keep role passwords private. Prepare a RUNNING server with enabled CPU85 rule and a terminal showing `docker compose ps`. State actual evidence from acceptance.md.
+The demo follows the three phases of the roadmap: **application → infrastructure → operations**. Everything shown runs live on the RHEL 10.2 VM. Never show `.env`, passwords, tokens or password hashes on screen.
 
-| Time | Action and explanation |
+## Before the demo (15 minutes earlier)
+
+1. Start the VM. The app starts by itself; check it on the VM: `cd ~/CloudOps-Manager && docker compose ps` → 4 services `healthy`.
+2. On the Windows host, open **http://localhost:8089** and sign in once (admin password: `grep DEMO_ADMIN .env` on the VM, read it privately).
+3. Open these tabs/windows in advance:
+   - Browser tab 1: the app at http://localhost:8089 (signed in as admin)
+   - Browser tab 2: a private window, not signed in (for the Viewer login)
+   - Browser tab 3: GitHub repository → **Pull requests** (closed) and **Actions**
+   - Terminal: SSH into the VM (`ssh -p 2222 <user>@127.0.0.1`), already in `~/CloudOps-Manager`
+4. Make sure a running server with an enabled CPU rule (threshold 85) exists, so the alert demo works immediately.
+
+## Script
+
+| Time | Phase | What to do | What to say |
+| --- | --- | --- | --- |
+| 0:00–1:00 | Intro | Show the architecture diagram from [vm-runbook.md](vm-runbook.md). | "Four layers: our application, Docker containers, a Linux VM with a reverse proxy, and the physical PC. No cloud." |
+| 1:00–2:00 | 1 Application | Dashboard (fleet chart, counters). Switch dark/light theme. | "Next.js frontend, NestJS API, PostgreSQL database. Monitoring values are simulated and clearly labeled." |
+| 2:00–3:00 | 1 Application | Admin creates a user and a project. Then sign in as Viewer in the private window: no create/edit buttons. | "Three roles: Admin, DevOps, Viewer. The server checks the role on every request, not only the interface. Session is an HttpOnly cookie; passwords are hashed." |
+| 3:00–4:30 | 1 Application | Monitoring → trigger a CPU breach (99) twice → only **one** incident. Acknowledge it. Trigger recovery (10) → it resolves by itself. | "Duplicate alerts are blocked by the database itself (unique index). Every action records who did it and when." |
+| 4:30–6:30 | 2 Infrastructure | In the VM terminal run the commands below. | See the table under the script. |
+| 6:30–8:30 | 3 Operations | GitHub: closed pull requests #1 and #2, the green ✅ checks in **Actions**, the branch names. Then open README → "Deploy on a Linux VM". | "Nobody pushes directly to `main`. Each change goes on its own branch, CI builds and tests it on every push, then it is merged. Deployment stays manual. A fresh clone following only the README ran on the VM without help." |
+| 8:30–10:00 | Wrap-up | Questions. | "Built, containerized, deployed on our own VM, operated like a team." |
+
+### Infrastructure commands (Phase 2)
+
+| Command on the VM | What it proves |
 | --- | --- |
-| 0:00-0:45 | Show dashboard/architecture: Next.js interface, NestJS business/security rules, PostgreSQL persistence and one Docker reverse proxy. Server records do not provision real machines. |
-| 0:45-1:30 | Admin creates Viewer, team, project and environment. Explain roles, HttpOnly expiring JWT cookie, Origin protection and password hashing. |
-| 1:30-2:30 | DevOps registers server with provider/region/cores/RAM/storage GiB/IP, then application with matching project environment. Explain cross-project validation. |
-| 2:30-3:30 | Open monitoring: Simulated data, CPU/RAM percentages, historical period, availability and latest timestamp. NestJS persists scheduled samples; no data differs from available. |
-| 3:30-4:45 | Trigger breach99 twice for CPU85 rule: one active incident. Explain transaction locking and partial unique index. Acknowledge and show actor/time. Resolve manually; another high sample may open a new incident. |
-| 4:45-5:30 | Trigger recovery10: active incident resolves automatically and history remains. Show severity totals and dashboard project filter with persisted data. Explain strict > comparison. |
-| 5:30-6:15 | Viewer browses resources/charts. Show executed direct API403 test from acceptance report; server enforcement is authoritative. Own profile allows name/password without role elevation. |
-| 6:15-7:15 | Show healthy containers; normal down/up, then same known incident/counters. Explain named volume, migrations, logs, backup and restore into separate database. Allow extra startup time if needed. |
-| 7:15-8:00 | Show README/test report/deployment guide. State executed checks and limitations candidly. Local/institutional VM has no new hosting subscription; LAN access differs from public deployment. Existing VPS may avoid extra spend. Give only a verified real URL. |
+| `cat /etc/os-release \| head -2` | Real Linux server (RHEL 10.2) |
+| `docker compose ps` | 4 services healthy; **only the proxy** has a public port (8088) |
+| `grep -E "location\|proxy_pass" infra/proxy/nginx.conf` | The reverse proxy is the single entry point: `/api/` → API, `/` → website |
+| `docker network ls --filter name=cloudops` | `data` network is internal: the database cannot be reached from outside |
+| `docker volume ls --filter name=cloudops` | Named volume = database files survive restarts |
+| `docker compose down` then `docker compose up -d --wait`, then refresh the browser | Same data after a full restart (also tested with a full VM reboot: counts kept, back in 15 s) |
 
-If a live action fails, show its diagnostic: health, service logs, Origin, database readiness or simulator error. Keep a tested previous release and backup available. Do not project `.env`, passwords, tokens or user hashes.
+`docker compose down` keeps the data. **Never** type `down -v` during the demo: it deletes the database.
+
+## If something goes wrong
+
+| Problem | Quick action |
+| --- | --- |
+| Page does not load | `docker compose ps`; if not healthy, `docker compose up -d --wait` |
+| "Request origin is not allowed" | You opened a different address. Use exactly http://localhost:8089 |
+| Something else breaks | `docker compose logs --tail=50 api`, explain what the log says. Showing how you diagnose is also operations. |
+
+## Questions the teacher may ask
+
+- **Why a reverse proxy?** One single entry point and port; the API and database stay hidden inside Docker networks.
+- **Why does CI not deploy?** The roadmap asks for build/test only; deployment is a deliberate, manual, documented step ([vm-runbook.md](vm-runbook.md), section 6).
+- **Where are the secrets?** In `.env`, created per machine with random values, ignored by Git. Only `.env.example` with placeholders is committed.
+- **How was the VM set up?** Manually, step by step, written down in [vm-runbook.md](vm-runbook.md) (disk resize, Docker, SSH key, port forwarding).
+- **What happens if the VM reboots?** Docker starts at boot and the containers have `restart: unless-stopped`; tested: back in 15 seconds with the same data.
+- **What is not done?** No public Internet/HTTPS deployment; monitoring data is simulated. See [acceptance.md](acceptance.md).
