@@ -58,7 +58,8 @@ services:
   proxy:
     image: nginx:1.28-alpine
     ports: ["${HTTP_PORT:-8088}:80"]
-    volumes: ["./infra/proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    # z: safeguard for hosts where Docker enforces SELinux labels (daemon "selinux-enabled": true); has no effect elsewhere.
+    volumes: ["./infra/proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro,z"]
     depends_on: {api: {condition: service_healthy}, web: {condition: service_healthy}}
     networks: [edge]
     healthcheck:
