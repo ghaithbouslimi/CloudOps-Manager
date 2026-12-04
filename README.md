@@ -43,7 +43,9 @@ docker compose up -d --build --wait
 docker compose exec -T api node apps/api/dist/database/seeds/seed.js
 ```
 
-With a VirtualBox NAT forward from host 8089 to guest 8088, open **http://localhost:8089** on the host. Disk resizing, SSH access, SELinux, persistence checks, updates and troubleshooting are in the [VM runbook](docs/vm-runbook.md).
+With a VirtualBox NAT forward from host 8089 to guest 8088, open **http://localhost:8089** on the host.
+
+Running a second copy on the same machine? In its `.env` change `COMPOSE_PROJECT_NAME` (otherwise Compose takes over the first copy's containers and database) and `HTTP_PORT`, and make `APP_ORIGIN` use the new port. Disk resizing, SSH access, SELinux, persistence checks, updates and troubleshooting are in the [VM runbook](docs/vm-runbook.md).
 
 ## Features
 
