@@ -1,0 +1,154 @@
+=====================================================================
+   CloudOps Manager  -  PATCH NOTES
+   v1.1.0 "Midnight Aurora"                              December 2026
+=====================================================================
+
+   The console got a glow-up. Same features, same API, same database,
+   but it finally looks like a mission-control center instead of a
+   spreadsheet. Frontend only (apps/web). No backend or database changes.
+
+
+---------------------------------------------------------------------
+ NEW FEATURES
+---------------------------------------------------------------------
+
+ [+] Midnight Aurora theme
+     - Dark mode by default: near-black background with slowly drifting
+       violet, cyan and pink "aurora" lights and a faint control-room grid.
+     - Glass cards: translucent panels with background blur.
+     - Gradient page titles (white -> violet -> cyan).
+
+ [+] Light / dark switch
+     - Toggle in the top bar and on the login page (moon / sun).
+     - Your choice is remembered between visits.
+     - No "wrong theme flash" when the page loads.
+
+ [+] Fleet performance chart (Dashboard)
+     - Average CPU and RAM across all servers, last hour, one point per
+       minute. Refreshes every 15 seconds.
+     - Big "CPU now" / "RAM now" live values.
+     - Follows the project filter. Offline samples are ignored so a down
+       server does not pull the average to 0%.
+     - Covers the brief's "Dashboard : ... graphiques et filtres".
+
+ [+] Clickable logo
+     - Clicking the CloudOps logo in the sidebar takes you back to the
+       Overview from anywhere (also closes the mobile menu).
+
+ [+] Cursor spotlight
+     - A soft violet glow follows your mouse over cards and panels.
+
+
+---------------------------------------------------------------------
+ VISUAL IMPROVEMENTS
+---------------------------------------------------------------------
+
+ [*] Real fonts. The old design asked for Manrope / DM Sans but never
+     loaded them, so everything fell back to Arial. Now:
+       - Space Grotesk  ->  titles
+       - Inter          ->  text
+       - JetBrains Mono ->  labels, badges and numbers
+     Fonts are bundled with the app (no requests to Google).
+
+ [*] New icon set. Text symbols (like the old square and club glyphs)
+     replaced with clean line icons everywhere: sidebar, buttons, search,
+     empty states, login page.
+
+ [*] Stat cards: colored glowing icon, numbers that count up, a light bar
+     that stretches across on hover, and the card lifts slightly.
+     The alert icon wiggles when incidents are active.
+
+ [*] Charts: smooth curves instead of zig-zags, soft gradient fill,
+     lines that "draw themselves", pulsing dot on the latest value.
+     Thinner lines automatically when there are many samples.
+
+ [*] Usage bars change color with load:
+       cyan (normal) -> amber (60%+) -> red (85%+)
+
+ [*] Badges: pill shape with a glowing status dot.
+     OPEN / CRITICAL dots blink.
+
+ [*] Buttons: violet -> cyan gradient that shifts on hover, refresh icon
+     spins, small "press" effect on click.
+
+ [*] Tables: highlighted row on hover with a violet edge.
+
+ [*] Pop-up windows: smooth pop-in animation and blurred background.
+
+ [*] Login page: moving light, rotating orbits, floating cards,
+     gradient headline.
+
+ [*] Pages slide in gently when you navigate; dashboard cards appear one
+     after another.
+
+ [*] Bigger, easier-to-read text (the old 8-10px labels are now 11-13px).
+
+
+---------------------------------------------------------------------
+ BUG FIXES
+---------------------------------------------------------------------
+
+ [-] Fonts never loaded (everything was Arial).
+ [-] Incident table: borders in the "Actions" column did not line up with
+     the rest of the row.
+ [-] "CloudOps workspace" wrapped onto two lines in the sidebar.
+ [-] Mobile menu was see-through and hard to read; it is solid now.
+
+
+---------------------------------------------------------------------
+ ACCESSIBILITY
+---------------------------------------------------------------------
+
+ [*] All animations turn off for users who enable "reduce motion" in
+     their system settings.
+ [*] Icons are hidden from screen readers; buttons keep their text
+     labels (e.g. the logo reads "CloudOps Manager, go to Overview").
+ [*] Keyboard focus rings use the new violet accent.
+
+
+---------------------------------------------------------------------
+ FILES
+---------------------------------------------------------------------
+
+ New:
+   apps/web/app/theme.css               the whole theme (dark + light)
+   apps/web/components/icons.tsx        icon set
+   apps/web/components/theme-toggle.tsx light/dark switch
+
+ Changed:
+   apps/web/app/layout.tsx              fonts + theme loading
+   apps/web/components/chart.tsx        smooth, themed chart
+   apps/web/components/dashboard.tsx    fleet chart, count-up numbers,
+                                        colored usage bars
+   apps/web/components/console.tsx      icons, clickable logo, switch,
+                                        aurora background, spotlight
+   apps/web/components/common.tsx       icons
+   apps/web/components/incidents.tsx    icons
+   apps/web/components/monitoring.tsx   icons
+   apps/web/components/resource-view.tsx icons
+
+ Not touched: backend (apps/api), database, Docker files, tests.
+
+ Want the old look back? Delete apps/web/app/theme.css and its import
+ in apps/web/app/layout.tsx.
+
+
+---------------------------------------------------------------------
+ VERIFIED
+---------------------------------------------------------------------
+
+ [ok] Production build + TypeScript check pass (Docker).
+ [ok] Checked by hand in dark and light mode: Overview, Monitoring,
+      Incident history, Servers, "Add server" dialog, login page,
+      phone layout and phone menu.
+ [ok] No sideways scrolling on a 390px phone screen.
+ [--] Automated Playwright tests not run on this PC (they need Node.js).
+
+
+---------------------------------------------------------------------
+ KNOWN LIMITS
+---------------------------------------------------------------------
+
+ - On phones, charts are short and their axis labels are small.
+
+=====================================================================
