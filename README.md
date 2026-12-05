@@ -93,7 +93,7 @@ docker compose down
 
 - [Requirements and traceability](docs/requirements.md), [architecture](docs/architecture.md), [data model](docs/data-model.md), [API contract](docs/api-contract.md), [code map](docs/code-map.md)
 - Interactive OpenAPI at `/api/docs` and JSON at `/api/docs-json`
-- [VM runbook (executed on RHEL 10.2)](docs/vm-runbook.md), [Local VM deployment options](docs/deployment-vm.md), [existing VPS deployment](docs/deployment-vps.md)
+- [VM runbook (executed on RHEL 10.2)](docs/vm-runbook.md), [Local VM deployment options](docs/deployment-vm.md), [existing VPS deployment](docs/deployment-vps.md), [optional cloud deployment (Vercel + Render + Neon)](docs/deployment-cloud.md)
 - [Git workflow, branching model and CI](docs/git-workflow.md)
 - [Backup, restore and rollback](docs/operations.md), [troubleshooting](docs/troubleshooting.md), [presentation script](docs/presentation.md)
 
