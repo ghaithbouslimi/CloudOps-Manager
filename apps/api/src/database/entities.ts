@@ -84,4 +84,16 @@ export class Alert extends RecordBase {
   @Column({ type:'uuid', nullable:true }) resolvedById!: string | null;
   @Column({ type:'varchar', nullable:true }) resolutionReason!: string | null;
 }
-export const entities = [User, Team, Project, Environment, Server, Application, Metric, AlertRule, Alert];
+// A public request for a Viewer account. It becomes a User only after an approver accepts it.
+@Entity('signup_requests')
+export class SignupRequest extends RecordBase {
+  @Column() name!: string;
+  @Column() email!: string;
+  @Column({ select: false }) passwordHash!: string;
+  @Column() status!: 'PENDING' | 'APPROVED' | 'REJECTED';
+  @CreateDateColumn({ type: 'timestamptz' }) createdAt!: Date;
+  @Column('timestamptz') expiresAt!: Date;
+  @Column({ type:'timestamptz', nullable:true }) decidedAt!: Date | null;
+  @Column({ type:'varchar', nullable:true }) decidedBy!: string | null;
+}
+export const entities = [User, Team, Project, Environment, Server, Application, Metric, AlertRule, Alert, SignupRequest];

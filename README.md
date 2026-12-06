@@ -55,7 +55,9 @@ Running a second copy on the same machine? In its `.env` change `COMPOSE_PROJECT
 - Persisted bounded metric history, sample availability, stale/no-data handling, incident deduplication and protected history.
 - Responsive interface with filters, pagination, relational selectors, charts, validation, confirmations and session expiry handling.
 
-There is no public registration. All business access requires a JWT session stored in an HttpOnly cookie; every mutation also requires an exact configured Origin. Read permissions are global across the workspace, as documented in [RBAC](docs/rbac.md).
+**Viewer sign-up with approval:** the sign-in page has a **Request Viewer access** link. A request creates no account. Administrators see waiting requests under **Operations → Access requests**, with a counter in the menu and a reminder on the Overview. The first administrator who clicks **Approve** creates a `VIEWER` account (the person signs in with the password they chose) or **Reject** refuses it; the decision, the administrator and the time are recorded. Requests expire after 30 days, and at most 5 requests per hour are accepted from one address.
+
+Apart from approved sign-ups, accounts are created by administrators. All business access requires a JWT session stored in an HttpOnly cookie; every mutation also requires an exact configured Origin. Read permissions are global across the workspace, as documented in [RBAC](docs/rbac.md).
 
 ## Development and checks
 
