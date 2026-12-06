@@ -37,6 +37,7 @@ export class RuleDto extends Named {
   @IsIn(['INFO','WARNING','CRITICAL']) severity!: string;
   @IsBoolean() enabled!: boolean;
 }
+export class SignupDto extends Named { @IsEmail() @MaxLength(254) email!: string; @IsString() @Length(12,72) password!: string; }
 export class DemoDto { @IsUUID() serverId!: string; @IsIn(['BREACH','RECOVERY']) phase!: string; }
 
 export function input<T extends object>(type: new()=>T, value: unknown, partial=false): T {

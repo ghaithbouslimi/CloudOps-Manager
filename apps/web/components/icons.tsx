@@ -9,6 +9,7 @@ const paths: Record<string, React.ReactNode> = {
   monitoring: <path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>,
   alerts: <><path d="M6 8a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 14 6 8Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></>,
   'alert-rules': <><path d="M4 6h10M18 6h2M4 12h3M11 12h9M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></>,
+  'access-requests': <><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 11.5l2 2 3.5-4"/></>,
   users: <><path d="M12 3 4.5 6v5.5c0 4.7 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.8 7.5-9.5V6Z"/><circle cx="12" cy="10.5" r="2.5"/><path d="M8.2 16.5a4.2 4.2 0 0 1 7.6 0"/></>,
   refresh: <><path d="M20 11a8 8 0 0 0-14.3-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.6L20 16"/><path d="M20 20v-4h-4"/></>,
   search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></>,
